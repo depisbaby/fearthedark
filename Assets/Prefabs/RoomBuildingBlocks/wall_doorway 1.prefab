@@ -48,6 +48,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: e6bf1bf175f6324409ac2baa7e60e4e4, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e0e3eb6cec7611848b152dc8ca4f2405, type: 2}
     - target: {fileID: 919132149155446097, guid: e6bf1bf175f6324409ac2baa7e60e4e4, type: 3}
       propertyPath: m_Name
       value: wall_doorway 1
@@ -117,6 +121,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: doorframes
       objectReference: {fileID: 0}
+    - target: {fileID: 1344933435127708681, guid: f8f2ab7b00605684986a123843548e17, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e35ce1b5ad70289408a3273ec7d3438c, type: 2}
+    - target: {fileID: 2616079741356327171, guid: f8f2ab7b00605684986a123843548e17, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b3799fd4a7863b44f9e2298bed10028a, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
