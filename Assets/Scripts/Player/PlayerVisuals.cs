@@ -39,9 +39,9 @@ public class PlayerVisuals : MonoBehaviour
         renderer.sharedMaterials = materials;
     }
 
-    public void ModelShowToLocal()
+    public void HideVisuals(bool hide)
     {
-
+        playerModelMesh.gameObject.SetActive(!hide);
     }
 
     void Animations()
@@ -51,6 +51,10 @@ public class PlayerVisuals : MonoBehaviour
             anim.SetBool("dead", true);
             anim.SetBool("running", false);
             return;
+        }
+        else
+        {
+            anim.SetBool("dead", false);
         }
 
         if(player.isWalking.Value == 1)

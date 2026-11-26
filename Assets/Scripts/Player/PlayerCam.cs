@@ -60,7 +60,7 @@ public class PlayerCam : MonoBehaviour
         {
             RaycastHit hit;
             
-            if (Physics.Raycast(transform.position, transform.forward, out hit, 10f, layerMask))// pick up
+            if (Physics.Raycast(transform.position, transform.forward, out hit, 2f, layerMask))// pick up
             {
                 if(hit.transform.parent != null)
                 {
@@ -78,7 +78,7 @@ public class PlayerCam : MonoBehaviour
                 Item item = hit.transform.gameObject.GetComponent<Item>();
                 if (item != null)
                 {
-                    Debug.Log(item.itemName);
+                    //Debug.Log(item.itemName);
                     NetworkObject no = item.gameObject.GetComponent<NetworkObject>();
                     ItemManager.Instance.PlayerPicksUpItemServerRpc(NetworkManager.Singleton.LocalClientId, no.NetworkObjectId);
                 }

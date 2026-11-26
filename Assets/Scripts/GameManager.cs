@@ -62,6 +62,10 @@ public class GameManager : NetworkBehaviour
 
                 await Task.Delay(100);
 
+                ItemManager.Instance.AddNecessaryItemToSpawn("key");
+
+                ItemManager.Instance.SpawnItems();
+
                 AiManager.Instance.SpawnMonsters(1);
 
                 foreach (Player player in players)

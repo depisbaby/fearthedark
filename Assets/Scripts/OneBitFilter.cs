@@ -23,7 +23,7 @@ public class OneBitFilter : MonoBehaviour
     void Update()
     {
         color = Color.Lerp(color, targetColor, Time.deltaTime * 3);
-        edge = Mathf.Lerp(edge, targetEdge, Time.deltaTime);
+        edge = Mathf.Lerp(edge, targetEdge, Time.deltaTime * 3);
         screenSpaceMaterial.SetColor("_Color", color);
         screenSpaceMaterial.SetFloat("_Edge1", edge);
     }
@@ -33,11 +33,11 @@ public class OneBitFilter : MonoBehaviour
         if (jump)
         {
             screenSpaceMaterial.SetColor("_Color", normalColor);
-            screenSpaceMaterial.SetFloat("_Edge1", 5.0f);
+            screenSpaceMaterial.SetFloat("_Edge1", 1.0f);
         }
 
         targetColor = normalColor;
-        targetEdge = 5.0f;
+        targetEdge = 1.0f;
     }
 
     public void SetFilterHunted(bool jump)
@@ -45,10 +45,10 @@ public class OneBitFilter : MonoBehaviour
         if (jump)
         {
             screenSpaceMaterial.SetColor("_Color", huntedColor);
-            screenSpaceMaterial.SetFloat("_Edge1", 0.5f);
+            screenSpaceMaterial.SetFloat("_Edge1", 0.0f);
         }
 
         targetColor = huntedColor;
-        targetEdge = 0.5f;
+        targetEdge = 0.0f;
     }
 }

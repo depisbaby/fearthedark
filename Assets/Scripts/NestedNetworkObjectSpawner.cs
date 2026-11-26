@@ -1,30 +1,30 @@
-using System.Threading.Tasks;
 using Unity.Netcode;
 using UnityEngine;
 
 public class NestedNetworkObjectSpawner : MonoBehaviour
 {
-    public GameObject _gameObject;
 
-    public async void SpawnNestedObject()
+    [SerializeField] GameObject spawnedGameObject;
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
     {
-        if(_gameObject.GetComponent<Item>() != null)
+        if (!GameManager.Instance.IsServer)
         {
-            //Debug.LogWarning("hep");
-            await Task.Delay(1000);
+            Destroy(gameObject);
         }
+    }
 
-        GameObject go = Instantiate(_gameObject);
-        NetworkObject no = go.GetComponent<NetworkObject>();
-        no.Spawn();
-        Vector3 pos = transform.position;
-        while((pos-go.transform.position).magnitude > 1.0f)
-        {
-            go.transform.position = pos;
-            await Task.Delay(100);
-        }
+
+    public void Spawn()
+    {
+        GameObject go = Instantiate(spawnedGameObject);
+        go.transform.position = transform.position;
         go.transform.rotation = transform.rotation;
 
-        Destroy(this.gameObject);
+        NetworkObject no = go.GetComponent<NetworkObject>();
+        no.Spawn();
+
+        Destroy(gameObject);
     }
 }

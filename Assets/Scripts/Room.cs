@@ -10,11 +10,11 @@ public class Room : NetworkBehaviour
     public ConnectionType[] originalConnections;
     [HideInInspector]public ConnectionType[] connections;
 
-    public List<NestedNetworkObjectSpawner> nestedNetworkObjects;
     public GameObject monsterSpawn;
 
     [HideInInspector]public int gridX;
     [HideInInspector] public int gridY;
+    public string exitRoomId;
 
     public enum ConnectionType
     {
@@ -84,10 +84,20 @@ public class Room : NetworkBehaviour
         if (IsServer)
         {
             MapManager.Instance.AddRoom(this);
-            foreach (NestedNetworkObjectSpawner networkObject in nestedNetworkObjects)
+
+            foreach (NestedItem nestedItem in GetComponentsInChildren<NestedItem>())
             {
-                networkObject.SpawnNestedObject();
-                //networkObject.TrySetParent(GetComponent<NetworkObject>(), true);
+                nestedItem.Spawn();
+            }
+
+            foreach (NestedNetworkObjectSpawner nestedObject in GetComponentsInChildren<NestedNetworkObjectSpawner>())
+            {
+                nestedObject.Spawn();
+            }
+
+            foreach (ItemSpawn itemSpawn in GetComponentsInChildren<ItemSpawn>())
+            {
+                ItemManager.Instance.AddItemSpawn(itemSpawn);
             }
         }
     }

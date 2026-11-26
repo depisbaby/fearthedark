@@ -20,10 +20,14 @@ public class MapManager : NetworkBehaviour
     public int mapSize;
     public List<Room> roomLibrary;
     public List<Room> startingRooms;
-    public bool isMapGenerated;
+    public List<Room> exitRooms;
+    [HideInInspector]public bool isMapGenerated;
     bool isGenerating;
     List<Vector2> openPositions = new List<Vector2>();
     [HideInInspector]public Room startingRoom;
+    [HideInInspector] public Room exitRoom;
+
+
 
     [HideInInspector] public List<Door> doors = new List<Door>();
     [HideInInspector] public List<Room> rooms = new List<Room>();
@@ -62,6 +66,11 @@ public class MapManager : NetworkBehaviour
             //Debug.Log("Number of open positions: "+ openPositions.Count);
             Vector2 pos = openPositions[Random.Range(0,openPositions.Count-1)];
             ResolveOpenPosition(pos);
+        }
+
+        if(exitRoom == null)
+        {
+            GameManager.Instance.ExitToMainMenu("There was a problem with map generation");
         }
 
         await Task.Delay(100);
@@ -116,7 +125,11 @@ public class MapManager : NetworkBehaviour
         no.Spawn();
         newRoom.NetworkInit();
 
-        //Debug.Log("Placed a room.");
+        if(exitRoom == null && newRoom.exitRoomId != "")
+        {
+            exitRoom = newRoom;
+        }
+
         return newRoom;
     }
 
@@ -125,32 +138,68 @@ public class MapManager : NetworkBehaviour
         List<Room> fittingRooms = new List<Room>();
         List<int> fittingRotations = new List<int>();
         Room.ConnectionType[] neighbors = GetNeighbors(pos);
-        
-        foreach (Room room in roomLibrary)
-        {
-            for (int i = 0; i < 4; i++)
+
+        if (exitRoom == null && (pos.x == 0 || pos.y == 0 || pos.x == mapSize - 1 || pos.y == mapSize - 1)) {
+            
+            foreach (Room room in exitRooms)
             {
-                room.SetRotation(i);
+                for (int i = 0; i < 4; i++)
+                {
+                    room.SetRotation(i);
 
-                if (neighbors[0] != Room.ConnectionType.ET) {
-                    if (neighbors[0] != room.connections[0]) continue;
-                }
-                if (neighbors[1] != Room.ConnectionType.ET)
-                {
-                    if (neighbors[1] != room.connections[1]) continue;
-                }
-                if (neighbors[2] != Room.ConnectionType.ET)
-                {
-                    if (neighbors[2] != room.connections[2]) continue;
-                }
-                if (neighbors[3] != Room.ConnectionType.ET)
-                {
-                    if (neighbors[3] != room.connections[3]) continue;
-                }
+                    if (neighbors[0] != Room.ConnectionType.ET)
+                    {
+                        if (neighbors[0] != room.connections[0]) continue;
+                    }
+                    if (neighbors[1] != Room.ConnectionType.ET)
+                    {
+                        if (neighbors[1] != room.connections[1]) continue;
+                    }
+                    if (neighbors[2] != Room.ConnectionType.ET)
+                    {
+                        if (neighbors[2] != room.connections[2]) continue;
+                    }
+                    if (neighbors[3] != Room.ConnectionType.ET)
+                    {
+                        if (neighbors[3] != room.connections[3]) continue;
+                    }
 
-                fittingRooms.Add(room);
-                fittingRotations.Add(i);
+                    fittingRooms.Add(room);
+                    fittingRotations.Add(i);
+
+                }
+            }
+        }
+
+        if(fittingRooms.Count == 0)
+        {
+
+            foreach (Room room in roomLibrary)
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    room.SetRotation(i);
+
+                    if (neighbors[0] != Room.ConnectionType.ET) {
+                        if (neighbors[0] != room.connections[0]) continue;
+                    }
+                    if (neighbors[1] != Room.ConnectionType.ET)
+                    {
+                        if (neighbors[1] != room.connections[1]) continue;
+                    }
+                    if (neighbors[2] != Room.ConnectionType.ET)
+                    {
+                        if (neighbors[2] != room.connections[2]) continue;
+                    }
+                    if (neighbors[3] != Room.ConnectionType.ET)
+                    {
+                        if (neighbors[3] != room.connections[3]) continue;
+                    }
+
+                    fittingRooms.Add(room);
+                    fittingRotations.Add(i);
                 
+                }
             }
         }
 
@@ -215,6 +264,11 @@ public class MapManager : NetworkBehaviour
         {
             room.Init();
         }
+
+        foreach (Room room in exitRooms)
+        {
+            room.Init();
+        }
     }
 
     public void AddDoor(Door door)
@@ -275,7 +329,7 @@ public class MapManager : NetworkBehaviour
                 best = room;
             }
         }
-        Debug.Log("Closest room: " + best.gridX+  ", "+best.gridY);
+        //Debug.Log("Closest room: " + best.gridX+  ", "+best.gridY);
         return best;
     }
 
@@ -294,7 +348,7 @@ public class MapManager : NetworkBehaviour
         {
             y = 0;
         }
-        Debug.Log("Chosen neighbor: "+ (center.gridX + x)+ ", "+(center.gridY + y));
+        //Debug.Log("Chosen neighbor: "+ (center.gridX + x)+ ", "+(center.gridY + y));
         return baseMap[center.gridX + x, center.gridY + y];
     }
 }

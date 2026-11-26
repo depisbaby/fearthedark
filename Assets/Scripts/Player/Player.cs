@@ -20,6 +20,9 @@ public class Player : NetworkBehaviour
         NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     public NetworkVariable<Vector3> lookingDirection = new NetworkVariable<Vector3>(default,
         NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    public NetworkVariable<bool> isRevivable = new NetworkVariable<bool>(default,
+        NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
 
     [Header("Local Variables")]
     [SerializeField] Transform orientation;
@@ -156,6 +159,9 @@ public class Player : NetworkBehaviour
 
     public void LocalPickUp(Item item)
     {
+        Rigidbody rb = item.GetComponent<Rigidbody>();
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
+
         heldByLocal.Insert(0,item);
 
         heldByLocal[0].SetLocalHold(PlayerCam.Instance.rightHoldingPoint);
@@ -210,16 +216,11 @@ public class Player : NetworkBehaviour
 
     }
 
-    public void SetBlind(bool blind)
-    {
-        isBlind = blind;
-    }
-
     async void LocalKill()
     {
         if (isDead.Value) return;
+
         isDead.Value = true;
-        SetBlind(true);
         GameObject go = Instantiate(deathCamHolder);
         go.transform.position = cameraPosition.transform.position;
         go.transform.rotation = PlayerCam.Instance.gameObject.transform.rotation;
@@ -228,6 +229,7 @@ public class Player : NetworkBehaviour
         Rigidbody rb2 = GetComponent<Rigidbody>();
         rb.linearVelocity = rb2.linearVelocity;
         DropEverything();
+        SetRevivableDelayed();
 
         await Task.Delay(2000);
 
@@ -242,6 +244,7 @@ public class Player : NetworkBehaviour
                     
                     WorldCamera.Instance.StartSpectating(player);
                     HUD.Instance.SetBlind(false);
+                    Destroy(go);
                     break;
                 }
             }
@@ -254,11 +257,34 @@ public class Player : NetworkBehaviour
 
     }
 
+    async void LocalRevive()
+    {
+        if (!isDead.Value) return;
+
+        isDead.Value = false;
+        WorldCamera.Instance.BindToLocalPOV();
+        HUD.Instance.SetBlind(false);
+    }
+
     [ClientRpc]public void KillClientRPC()
     {
         if (IsOwner)
         {
             LocalKill();
         }
+    }
+
+    [ClientRpc]public void ReviveClientRPC()
+    {
+        if (IsOwner)
+        {
+            LocalRevive();
+        }
+    }
+
+    async void SetRevivableDelayed()
+    {
+        await Task.Delay(3000);
+        isRevivable.Value = true;
     }
 }

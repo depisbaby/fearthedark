@@ -15,8 +15,8 @@ public class WorldCamera : MonoBehaviour
     {
         if(playerSpectated != null)
         {
-            gameObject.transform.position = playerSpectated.cameraPosition.position;
-            gameObject.transform.rotation = Quaternion.LookRotation(playerSpectated.lookingDirection.Value);
+            gameObject.transform.position = Vector3.Lerp(gameObject.transform.position, playerSpectated.cameraPosition.position, 10 * Time.deltaTime);
+            gameObject.transform.rotation = Quaternion.Lerp(gameObject.transform.rotation, Quaternion.LookRotation(playerSpectated.lookingDirection.Value), 10 * Time.deltaTime);
         }
     }
 
@@ -31,6 +31,7 @@ public class WorldCamera : MonoBehaviour
     {
         if (playerSpectated)
         {
+            playerSpectated.playerVisuals.HideVisuals(false);
             playerSpectated = null;
         }
 
@@ -41,7 +42,9 @@ public class WorldCamera : MonoBehaviour
 
     public void StartSpectating(Player player)
     {
+        transform.SetParent(null, true);
         playerSpectated = player;
+        playerSpectated.playerVisuals.HideVisuals(true);
         gameObject.transform.position = playerSpectated.cameraPosition.position;
         gameObject.transform.rotation = Quaternion.LookRotation(playerSpectated.lookingDirection.Value);
     }

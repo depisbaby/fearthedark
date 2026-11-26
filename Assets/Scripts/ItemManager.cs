@@ -1,9 +1,11 @@
 using AtomicConsole;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Unity.Netcode;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Networking;
+using UnityEngine.Rendering;
 
 public class ItemManager : NetworkBehaviour
 {
@@ -12,6 +14,17 @@ public class ItemManager : NetworkBehaviour
     [SerializeField] private List<Item> itemLibrary = new List<Item>();
     [SerializeField] private List<Item> items = new List<Item>();
 
+    private List<ItemToSpawn> itemsToSpawnAfterMap = new List<ItemToSpawn>();
+
+    List<ItemSpawn> itemSpawns = new List<ItemSpawn>();
+    List<string> necessaryItems = new List<string>();
+
+    struct ItemToSpawn
+    {
+        public string name;
+        public Vector3 position;
+        public Quaternion rotation;
+    } 
 
     public static ItemManager Instance;
     private void Awake()
@@ -26,7 +39,7 @@ public class ItemManager : NetworkBehaviour
     }
 
     [AtomicCommand(name: "spawnitem", description: "")]
-    public void SpawnItem(string name, float x, float y, float z)
+    public void SpawnItem(string name, float x, float y, float z, float rx, float ry, float rz)
     {
         if (!IsServer)
         {
@@ -42,6 +55,7 @@ public class ItemManager : NetworkBehaviour
                 NetworkObject no = go.GetComponent<NetworkObject>();
                 no.Spawn();
                 no.gameObject.transform.position = new Vector3(x, y, z);
+                no.gameObject.transform.rotation = Quaternion.Euler(new Vector3(rx, ry, rz));
                 Item newItem =go.GetComponent<Item>();
                 items.Add(newItem);
             }
@@ -51,7 +65,7 @@ public class ItemManager : NetworkBehaviour
     [ServerRpc]
     public void SpawnItemServerRpc(string name, float x, float y, float z)
     {
-        SpawnItem(name,x,y,z);
+        SpawnItem(name,x,y,z,0,0,0);
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
@@ -114,6 +128,64 @@ public class ItemManager : NetworkBehaviour
         NetworkObject no = item.GetComponent<NetworkObject>();
         no.Despawn();
         //Destroy(no.gameObject);
+    }
+
+    public void SpawnItems()
+    {
+        Shuffle(itemSpawns);
+
+        Debug.Log("Spawning " + itemsToSpawnAfterMap.Count + " items to the map.");
+        foreach (var item in itemsToSpawnAfterMap)
+        {
+            SpawnItem(item.name, item.position.x, item.position.y, item.position.z, item.rotation.x, item.rotation.y, item.rotation.z);
+        }
+
+        SpawnNecessaryItems();
+    }
+
+    public void AddItemToSpawnAfterMap(string name, Vector3 position, Quaternion rotation)
+    {
+        ItemToSpawn after = new ItemToSpawn();
+        after.name = name;
+        after.position = position;
+        after.rotation = rotation;
+        itemsToSpawnAfterMap.Add(after);
+    }
+
+    public void AddItemSpawn(ItemSpawn itemSpawn)
+    {
+        itemSpawns.Add(itemSpawn);
+    }
+
+    public void AddNecessaryItemToSpawn(string itemName)
+    {
+        necessaryItems.Add(itemName);
+    }
+
+    void SpawnNecessaryItems()
+    {
+
+        foreach (string itemName in necessaryItems)
+        {
+            foreach (ItemSpawn itemSpawn in itemSpawns) {
+                if (!itemSpawn.exhausted)
+                {
+                    itemSpawn.exhausted = true;
+                    SpawnItem(itemName, itemSpawn.gameObject.transform.position.x, itemSpawn.gameObject.transform.position.y, itemSpawn.gameObject.transform.position.z, 0, Random.Range(0,360), 90);
+                    break;
+                }
+            }
+        }
+    }
+
+    public static void Shuffle<T>(List<T> list)
+    {
+        for (int i = 0; i < list.Count; i++)
+        {
+            int randomIndex = Random.Range(i, list.Count);
+
+            (list[i], list[randomIndex]) = (list[randomIndex], list[i]);
+        }
     }
 
 }

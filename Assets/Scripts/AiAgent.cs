@@ -29,11 +29,8 @@ public class AiAgent : NetworkBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        tick = Random.Range(0, 9999);
-        Debug.Log("Position: " + nav.transform.position);
-        Debug.Log("Agent enabled: " + nav.enabled);
-        Debug.Log("On NavMesh: " + nav.isOnNavMesh);
-        Debug.Log("Agent active: " + nav.isActiveAndEnabled);
+        tick = Random.Range(0,9000);
+        Idle(5000);
         ChildStart();
     }
 
@@ -50,8 +47,9 @@ public class AiAgent : NetworkBehaviour
                 moving.Value = false;
             }
 
-            anim.SetBool("moving", moving.Value);
         }
+
+        anim.SetBool("moving", moving.Value);
 
     }
 
@@ -59,10 +57,10 @@ public class AiAgent : NetworkBehaviour
     {
         if (!IsServer) return;
 
+        CheckPath();
+
         tick++;
         if (tick % 25 == 0) {
-
-            CheckPath();
             AiBehaviour();
         }
 
@@ -71,20 +69,27 @@ public class AiAgent : NetworkBehaviour
 
     protected void CheckPath()
     {
+        if(state == AiState.Moving && !nav.hasPath && !nav.pathPending)
+        {
+            state = AiState.None;
+            return;
+        }
+
         if (nav.hasPath == false || nav.pathPending) return;
 
-        if(nav.remainingDistance < 1.0f || nav.pathStatus == NavMeshPathStatus.PathPartial || nav.pathStatus == NavMeshPathStatus.PathInvalid)
+        if(nav.remainingDistance < 2.0f || nav.pathStatus == NavMeshPathStatus.PathPartial || nav.pathStatus == NavMeshPathStatus.PathInvalid)
         {
             
             nav.ResetPath();
             state = AiState.None;
-            Debug.Log("Path cleared");
+            //Debug.Log("Path cleared");
         }
         
     }
 
     protected void SetDestination(Vector3 position)
     {
+        
         state = AiState.Moving;
         nav.SetDestination(position);
     }
@@ -115,12 +120,12 @@ public class AiAgent : NetworkBehaviour
 
     protected async void Idle(int time)
     {
-        Debug.Log("Idling");
+        //Debug.Log("Idling");
         state = AiState.Idle;
         await Task.Delay(time);
         if (state != AiState.Idle) return;
         state = AiState.None;
-        Debug.Log("Done idling");
+        //Debug.Log("Done idling");
     }
 
     protected void Interrupt()
