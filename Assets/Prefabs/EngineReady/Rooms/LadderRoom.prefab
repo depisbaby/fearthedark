@@ -482,7 +482,7 @@ PrefabInstance:
     - target: {fileID: 414842064585512272, guid: 566fb5bd417603d46b745da5ab5571c9, type: 3}
       propertyPath: spawnedGameObject
       value: 
-      objectReference: {fileID: 4325445713434069281, guid: f0fcee3d06379b344b4dbae5867ffe22, type: 3}
+      objectReference: {fileID: 4325445713434069281, guid: 6b5cbb3983685ef44be2cfa2b33831c5, type: 3}
     - target: {fileID: 4378379884436557612, guid: 566fb5bd417603d46b745da5ab5571c9, type: 3}
       propertyPath: m_LocalPosition.x
       value: -4.513
@@ -493,7 +493,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4378379884436557612, guid: 566fb5bd417603d46b745da5ab5571c9, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 18.69
+      value: 16.319
       objectReference: {fileID: 0}
     - target: {fileID: 4378379884436557612, guid: 566fb5bd417603d46b745da5ab5571c9, type: 3}
       propertyPath: m_LocalRotation.w

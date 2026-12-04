@@ -20,6 +20,7 @@ public class AiAgent : NetworkBehaviour
     public Animator anim;
 
     protected int idleRemaining;
+    public AudioSource footSteps;
 
     private void Awake()
     {
@@ -47,6 +48,15 @@ public class AiAgent : NetworkBehaviour
                 moving.Value = false;
             }
 
+        }
+
+        if (moving.Value)
+        {
+            footSteps.volume = 1f;
+        }
+        else
+        {
+            footSteps.volume = 0f;
         }
 
         anim.SetBool("moving", moving.Value);

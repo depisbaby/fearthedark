@@ -81,6 +81,10 @@ public class GameManager : NetworkBehaviour
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
         HUD.Instance.SetBlind(false);
+
+        await Task.Delay(5000);
+
+        HUD.Instance.ShowInnerThought("Find a ladder leading to a higher place...", 5.0f);
     }
 
     public void ExitToMainMenu(string menuMessage)

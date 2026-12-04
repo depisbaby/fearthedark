@@ -56,11 +56,31 @@ public class PlayerCam : MonoBehaviour
             GameManager.Instance.localPlayer.lookingDirection.Value = transform.forward;
         }
 
+        RaycastHit hit;
+        bool hitValid = false;
+        HUD.Instance.SetCrossHair(0);
+        if (Physics.Raycast(transform.position, transform.forward, out hit, 2f, layerMask))// pick up
+        {
+            hitValid = true;
+
+            Item item = hit.transform.gameObject.GetComponent<Item>();
+            if (item != null)
+            {
+                if (!GameManager.Instance.localPlayer.heldByLocal.Contains(item))
+                {
+                    HUD.Instance.SetCrossHair(1);
+                }
+            }
+            else
+            {
+                HUD.Instance.SetCrossHair(1);
+            }
+
+        }
+
         if (Input.GetButtonDown("Fire2"))
         {
-            RaycastHit hit;
-            
-            if (Physics.Raycast(transform.position, transform.forward, out hit, 2f, layerMask))// pick up
+            if (hitValid)// pick up
             {
                 if(hit.transform.parent != null)
                 {
@@ -88,8 +108,6 @@ public class PlayerCam : MonoBehaviour
                 GameManager.Instance.localPlayer.LocalDropItem(null);
                 //Debug.Log("Did not Hit");
             }
-
-
         }
 
 

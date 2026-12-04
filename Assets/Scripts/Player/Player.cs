@@ -37,6 +37,7 @@ public class Player : NetworkBehaviour
     int tick;
 
     bool isBlind;
+    bool isLocal;
 
     [SerializeField] private GameObject deathCamHolder;
 
@@ -65,6 +66,7 @@ public class Player : NetworkBehaviour
             playerVisuals.ModelHideFromLocal();
             SessionManager.Instance.playerPrefabDone = true;
             GameManager.Instance.localPlayer = this;
+            isLocal = true;
             GameManager.Instance.AddPlayersAlreadyConnected();
 
         }
@@ -174,9 +176,9 @@ public class Player : NetworkBehaviour
 
     void Footsteps()
     {
-        if((isWalking.Value ==1 || isWalking.Value == 2) && !isCrouching.Value)
+        if((isWalking.Value == 1 || isWalking.Value == 2) && !isCrouching.Value)
         {
-            footStepsAudioSource.volume = 1f;
+            footStepsAudioSource.volume = 0.8f;
         }
         else
         {

@@ -11,6 +11,9 @@ public class Door : NetworkBehaviour, I_Interactable
     [SerializeField] private Transform openRotation2;
     [SerializeField] private bool locked;
     [SerializeField] private GameObject keyObject;
+
+    [SerializeField] private AudioClip[] sounds;
+    [SerializeField] private AudioSource audioSource;
     bool IsOpen;
     Quaternion targetRotation;
 
@@ -48,6 +51,7 @@ public class Door : NetworkBehaviour, I_Interactable
         {
             IsOpen = false;
             targetRotation = closedRotation.rotation;
+            ToggleSoundClientRpc(1);
         }
         else
         {
@@ -62,6 +66,7 @@ public class Door : NetworkBehaviour, I_Interactable
                 IsOpen = true;
                 targetRotation = openRotation1.transform.rotation;
             }
+            ToggleSoundClientRpc(0);
         }
     }
 
@@ -100,6 +105,19 @@ public class Door : NetworkBehaviour, I_Interactable
         if (side) {
             keyObject.transform.eulerAngles = new Vector3(0, 180, 0);
         }
+        PlaySound("unlock");
+    }
+
+    [ClientRpc]
+    void ToggleSoundClientRpc(int i)
+    {
+        if (i == 0) {
+            PlaySound("open");
+        }
+        else
+        {
+            PlaySound("close");
+        }
     }
 
     public void Force(bool open)
@@ -112,6 +130,30 @@ public class Door : NetworkBehaviour, I_Interactable
         {
             IsOpen = false;
             targetRotation = closedRotation.rotation;
+        }
+    }
+
+    void PlaySound(string soundName)
+    {
+        switch (soundName)
+        {
+            case "open":
+                audioSource.clip = sounds[0];
+                audioSource.Play();
+                break;
+
+            case "close":
+                audioSource.clip = sounds[1];
+                audioSource.Play();
+                break;
+
+            case "unlock":
+                audioSource.clip = sounds[2];
+                audioSource.Play();
+                break;
+
+            default:
+                break;
         }
     }
 }

@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class Crawler : AiAgent
 {
-    public Player hunted;
+    [HideInInspector]public Player hunted;
 
     protected override void AiBehaviour()
     {

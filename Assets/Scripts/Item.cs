@@ -4,13 +4,19 @@ using UnityEngine;
 public class Item : NetworkBehaviour
 {
     public string itemName;
+    [SerializeField] private AudioSource collisionAudioSource;
+    [SerializeField] private AudioClip[] audioClips;
     [HideInInspector]public bool isPickedUp;
     Transform followedTransform;
     Rigidbody rb;
 
+    float lastFrameSpeed;
+
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        //if(collisionAudioSource)
     }
 
     public override void OnNetworkSpawn()
@@ -57,11 +63,13 @@ public class Item : NetworkBehaviour
 
             rb.AddTorque(torque);
         }
+
     }
 
     private void FixedUpdate()
     {
         ChildFixedUpdate();
+
     }
 
     public void SetLocalHold(Transform hold)
@@ -83,6 +91,25 @@ public class Item : NetworkBehaviour
             rb.angularDamping = 30.0f;
         }
     }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (!IsServer || audioClips.Length == 0) return;
+
+        float impactMagnitude = Mathf.Clamp(collision.impulse.magnitude - 2.0f, 0.1f, 5.0f);
+        float percentage = impactMagnitude / 5.0f;
+
+        PlayCollisionSoundClientRpc(percentage);
+    }
+
+    [ClientRpc] void PlayCollisionSoundClientRpc(float magnitude)
+    {
+        collisionAudioSource.clip = audioClips[Random.Range(0,audioClips.Length)];
+        collisionAudioSource.pitch = Random.Range(0.9f, 1.1f);
+        collisionAudioSource.volume = magnitude;
+        collisionAudioSource.Play();
+    }
+
     protected virtual void ChildOnNetworkSpawn()
     {
         //child override implementation...
@@ -106,4 +133,6 @@ public class Item : NetworkBehaviour
     {
         //child override implementation...
     }
+
+    
 }

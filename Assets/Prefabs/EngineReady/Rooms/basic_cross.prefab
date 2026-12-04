@@ -116,6 +116,7 @@ MonoBehaviour:
   monsterSpawn: {fileID: 1230157361023396866}
   gridX: 0
   gridY: 0
+  exitRoomId: 
 --- !u!114 &1811393793903903538
 MonoBehaviour:
   m_ObjectHideFlags: 0
