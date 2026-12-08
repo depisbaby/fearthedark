@@ -16,7 +16,7 @@ RenderSettings:
   serializedVersion: 10
   m_Fog: 1
   m_FogColor: {r: 0, g: 0, b: 0, a: 1}
-  m_FogMode: 3
+  m_FogMode: 1
   m_FogDensity: 0.076
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
@@ -365,6 +365,8 @@ MonoBehaviour:
   - {fileID: 5024600886518601404, guid: 79717cccdec13f64093b8b67e4aa5bbe, type: 3}
   - {fileID: 5024600886518601404, guid: 0cda60dc8d932e64aa8d21261943f355, type: 3}
   - {fileID: 5024600886518601404, guid: 5a1bc3e8b119c214fa6c0d89227f4c08, type: 3}
+  - {fileID: 5024600886518601404, guid: 1bd98a2ede5ccd745857c1c542ca8168, type: 3}
+  - {fileID: 5024600886518601404, guid: 071ef9a2459ac2f42854cf2102393601, type: 3}
   startingRooms:
   - {fileID: 5675444758471970126, guid: 7f9fbdfc3959e9349854f70cd21937f6, type: 3}
   exitRooms:
